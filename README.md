@@ -1,77 +1,60 @@
-# Wealthsimple AI Support Copilot
+# Support_Agent
 
 ## Overview
 
-The **Wealthsimple AI Support Copilot** is an intelligent assistant designed to help customer support teams process, categorize, and answer user queries more effectively. It leverages AI language models combined with rule-based heuristics to:
+The **Support_Agent** is an intelligent triage and resolution engine designed for fintech support teams. It leverages a local Large Language Model (Gemma 2B) combined with rule-based heuristics to automate the intake, analysis, and routing of customer support tickets.
 
-1. **Categorize Issues**: Determines what type of problem the user is facing (e.g., Transaction Failure, Account Access, Security Alert).
-2. **Detect Priority**: Evaluates the severity of the issue to classify it as High, Medium, or Low.
-3. **Route Team**: Routes the inquiry to the appropriate internal department.
-4. **AI Insights**: Provides an LLM-generated analysis with actionable insights, duration estimates, risk measures, and current status based on the user's issue.
-
-The application serves as both an API backend (FastAPI) and an interactive web interface (Streamlit).
+### Key Capabilities:
+1. **Intelligent Categorization**: Identifies ticket types (e.g., Transaction Failure, Account Access, Security Alert).
+2. **Priority & Risk Sync**: Synchronizes internal priority with real-time risk assessment.
+3. **Internal Suggested Actions**: Provides support agents with concrete operational steps (e.g., "Verify CID", "Check logs").
+4. **Real-Time BI Dashboard**: Features persistent analytics for tracking risk patterns and ticket volumes.
+5. **Critical Escalation**: Automatically detects high-urgency cases and triggers Slack alerts.
 
 ---
 
-## Architecture / Project Structure
+## Architecture & Structure
 
-- **`requirements.txt`**: Defines the Python dependencies required to run the project.
-- **`.env`**: Contains environment variables, specifically the `MODEL_NAME`.
-- **`tools.py`**: Defines manual, rule-based heuristics for categorizing the issue, deciding its priority level, and routing it to the appropriate team.
-- **`agent_core.py`**: Interfaces with a local OpenAI-compatible endpoint (Ollama) to generate dynamic AI assistance based on the user's query context using **Gemma**.
-- **`response.py`**: Defines a Pydantic data model schema (`SupportResponse`) to structure the response payload.
-- **`agent.py`**: A wrapper module that unifies the heuristical approaches (`tools.py`) with the AI functionality (`agent_core.py`) into a single query processing function.
-- **`main.py`**: Sets up the FastAPI web server to expose an `/analyze` endpoint for programmatic access.
-- **`ui.py`**: Builds the frontend user interface using Streamlit, which communicates with the backend FastAPI endpoint.
+- **Backend**: FastAPI server (`main.py`) orchestrating the AI logic and database services.
+- **Frontend**: React/Vite dashboard (`frontend/`) featuring a premium light-mode aesthetic and real-time BI sidebar.
+- **AI Engine**: **Ollama (Gemma 2B)** running locally for 100% data privacy and low latency.
+- **Database**: SQLite repository (`tickets.db`) for persistent ticket storage and analytics.
+- **Integration**: Slack webhooks (`slack_alert.py`) for automated incident response.
 
 ---
 
 ## Setup Instructions
 
 ### Prerequisites
-Make sure you have Python 3.8+ installed on your system.
-You will also need to install [Ollama](https://ollama.com/) to run the Gemma AI model locally for free.
+- Python 3.12+
+- Node.js & npm
+- [Ollama](https://ollama.com/) (installed and running)
 
-### 1. Start the Gemma Model
-After installing Ollama, open a terminal and run the following command to download and start serving the free Gemma model locally:
+### 1. Initialize the AI Model
 ```bash
 ollama run gemma:2b
 ```
 
-### 2. Configure the Environment Values
-Ensure your `.env` file looks like the following:
-```
-MODEL_NAME=gemma:2b
-```
-*(No API key is required!)*
-
-### 3. Install Python Dependencies
-Install all required libraries using `pip`:
-
+### 2. Start the Backend (FastAPI)
 ```bash
+# From the root directory
+.\.venv\Scripts\activate
 pip install -r requirements.txt
+py -3.12 -m uvicorn main:app --reload --port 8000
+```
+
+### 3. Start the Frontend (React)
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
 ---
 
-## How to Run the Application
-
-The application requires two components to run concurrently: the backend server and the frontend UI.
-
-### Step 1: Start the FastAPI Backend Server
-Open a terminal in the `support_agent` folder and start `uvicorn` as a module:
-
-```bash
-python -m uvicorn main:app --reload
-```
-
-The backend server will run on `http://localhost:8000`. You can inspect the Swagger documentation interactively by navigating to `http://localhost:8000/docs` in your browser.
-
-### Step 2: Start the Streamlit Frontend UI
-Leave the FastAPI server terminal running (as well as the Ollama service). Open a **new** terminal window matching the same `support_agent` folder and execute:
-
-```bash
-streamlit run ui.py
-```
-
-Streamlit will launch locally (typically at `http://localhost:8501`). On the web interface, you'll be able to input mock customer support tickets and analyze them powered fully by local AI!
+## 🚀 How to Use
+1. Access the dashboard at `http://localhost:5173`.
+2. Input a customer issue into the triage box.
+3. Review the **AI Strategic Insights** for internal resolution steps.
+4. Monitor the **Risk Analytics** sidebar for real-time ticket patterns.
+5. Use the **"New Analysis"** button to rapidly clear and process subsequent tickets.
